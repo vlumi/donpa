@@ -5,15 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 derived=".build-xcode"
-echo "Building Donpa-macOS..."
-xcodebuild -project Donpa.xcodeproj -scheme Donpa-macOS -destination "platform=macOS" \
-    -derivedDataPath "$derived" -configuration Debug build \
-    >/dev/null 2>&1 || {
-    echo "build failed; re-running with full output:" >&2
-    xcodebuild -project Donpa.xcodeproj -scheme Donpa-macOS -destination "platform=macOS" \
-        -derivedDataPath "$derived" -configuration Debug build
-    exit 1
-}
+Scripts/build-app.sh macos
 
 app="$derived/Build/Products/Debug/Donpa Squad.app"
 [ -d "$app" ] || { echo "error: built app not found at $app" >&2; exit 1; }

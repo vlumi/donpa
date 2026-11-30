@@ -11,6 +11,15 @@ include Scripts/slipway/slipway.mk
 
 ##@ Run
 
+# Signed Debug builds to run. slipway's build-* are the unsigned compile check;
+# unsigned, the app has no keychain and no sandbox container.
+.PHONY: app-ios app-mac
+app-ios: $(SLIPWAY_XCODEPROJ)
+	@Scripts/build-app.sh ios
+
+app-mac: $(SLIPWAY_XCODEPROJ)
+	@Scripts/build-app.sh macos
+
 .PHONY: run-mac
 run-mac: $(SLIPWAY_XCODEPROJ)  ## Build + launch the macOS app
 	@Scripts/run.sh
@@ -30,7 +39,7 @@ uitest: $(SLIPWAY_XCODEPROJ)  ## Run the local-only iOS UI tests (simulator)
 	@Scripts/uitest.sh
 
 .PHONY: perf
-perf: build-mac  ## Headless macOS perf probe (CPU% + Time Profiler trace) of a heavy XXXL board
+perf: app-mac  ## Headless macOS perf probe (CPU% + Time Profiler trace) of a heavy XXXL board
 	@Scripts/perf-profile.sh
 
 ##@ Demo & screenshot capture
@@ -52,19 +61,19 @@ demo-freeze:  ## Commit the Mac demo's current boards as the seeded saves (stage
 	@echo "Frozen. Commit Scripts/asc/demo-saves to ship these boards."
 
 .PHONY: demo-iphone
-demo-iphone: build-ios  ## Launch the iPhone simulator in demo mode (DEMO_LANG=en|fi|ja)
+demo-iphone: app-ios  ## Launch the iPhone simulator in demo mode (DEMO_LANG=en|fi|ja)
 	@PLATFORM=iphone Scripts/demo.sh
 
 .PHONY: demo-duo
-demo-duo: build-ios  ## Launch the iPhone Duo simulator in demo mode (DEMO_LANG=en|fi|ja)
+demo-duo: app-ios  ## Launch the iPhone Duo simulator in demo mode (DEMO_LANG=en|fi|ja)
 	@PLATFORM=duo Scripts/demo.sh
 
 .PHONY: demo-ipad
-demo-ipad: build-ios  ## Launch the iPad simulator in demo mode (DEMO_LANG=en|fi|ja)
+demo-ipad: app-ios  ## Launch the iPad simulator in demo mode (DEMO_LANG=en|fi|ja)
 	@PLATFORM=ipad Scripts/demo.sh
 
 .PHONY: demo-mac
-demo-mac: build-mac  ## Launch the Mac app in demo mode (DEMO_LANG=en|fi|ja)
+demo-mac: app-mac  ## Launch the Mac app in demo mode (DEMO_LANG=en|fi|ja)
 	@PLATFORM=mac Scripts/demo.sh
 
 .PHONY: shots-organize

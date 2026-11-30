@@ -19,33 +19,53 @@ BUNDLE="fi.misaki.donpa"
 APP_NAME="Donpa Squad"
 
 case "$PLATFORM" in
-    mac) make build-mac >/dev/null ;;
-    iphone | duo | ipad) make build-ios >/dev/null ;;
+    mac) make app-mac >/dev/null ;;
+    iphone | duo | ipad) make app-ios >/dev/null ;;
     *) echo "PLATFORM must be iphone | duo | ipad | mac" >&2; exit 2 ;;
 esac
 
 capture() {  # $1 = output file
     mkdir -p "$(dirname "$1")"
-    if [ "$PLATFORM" = mac ]; then
-        screencapture -o -x -l"$WINDOW_ID" "$1"
-    else
+    case "$PLATFORM" in
+        mac) screencapture -o -x -l"$WINDOW_ID" "$1" ;;
+        duo) capture_duo "$1" ;;
         # By UDID — `booted` grabs an arbitrary device with several sims open.
-        xcrun simctl io "${SIM_UDID:-booted}" screenshot --display="$(sim_display)" "$1" >/dev/null
-    fi
+        # --display=internal silences the "No display specified" note.
+        *) xcrun simctl io "${SIM_UDID:-booted}" screenshot --display=internal "$1" >/dev/null ;;
+    esac
 }
 
-# The Duo has two built-in screens and no default one: the store set is the
-# unfolded inner display, found by its pixel size. Elsewhere `internal` just
-# silences the "No display specified" note.
-DUO_INNER_PIXELS="{2007, 2853}"
-sim_display() {
-    [ "$PLATFORM" = duo ] || { echo internal; return; }
-    xcrun simctl io "$SIM_UDID" enumerate \
-        | awk -v size="$DUO_INNER_PIXELS" '
+# The Duo has two built-in screens and no default one; the store takes either
+# size. Shoot both and keep the one in use: the idle screen is plain black,
+# which compresses to a fraction of any real capture.
+DUO_SCREEN_PIXELS=("{1398, 2034}" "{2007, 2853}")  # outer (folded), inner (unfolded)
+
+# Each Duo shot has a set posture (organize-shots.py); say so when the capture
+# came off the other screen, so the retake prompt gets used.
+check_duo_posture() {  # $1 = file, $2 = folded | open
+    local width
+    width=$(sips -g pixelWidth "$1" | awk '/pixelWidth/ { print $2 }')
+    case "$2:$width" in
+        folded:1398 | open:2853) ;;
+        open:2007) echo "  ⚠ unfolded shots are landscape — this one came out portrait. Rotate and retake (r)." ;;
+        *) echo "  ⚠ this shot is meant to be $2 — the capture came off the other screen. Retake (r)." ;;
+    esac
+}
+capture_duo() {  # $1 = output file
+    local tmp size id shot best="" best_bytes=0 bytes
+    tmp=$(mktemp -d -t duo-shots)
+    for size in "${DUO_SCREEN_PIXELS[@]}"; do
+        id=$(xcrun simctl io "$SIM_UDID" enumerate | awk -v size="$size" '
             /Screen ID:/ { id = $NF }
-            index($0, "Pixel Size: " size) { print id; found = 1; exit }
-            END { exit !found }' \
-        || { echo "No inner display on this simulator — is it an iPhone Duo?" >&2; exit 1; }
+            index($0, "Pixel Size: " size) { print id; exit }')
+        [ -n "$id" ] || { echo "No $size screen on this simulator — is it an iPhone Duo?" >&2; exit 1; }
+        shot="$tmp/screen-$id.png"
+        xcrun simctl io "$SIM_UDID" screenshot --display="$id" "$shot" >/dev/null 2>&1
+        bytes=$(stat -f %z "$shot")
+        if [ "$bytes" -gt "$best_bytes" ]; then best="$shot" best_bytes="$bytes"; fi
+    done
+    mv "$best" "$1"
+    rm -rf "$tmp"
 }
 
 # Find the app's window by PID — the executable name is never localized, but
@@ -101,12 +121,12 @@ for lang in "${langs[@]}"; do
     else
         SIM_UDID=$(cat "$udid_file" 2>/dev/null || true)
         sleep 3  # let the launch settle before the first stage prompt
-        [ "$PLATFORM" = duo ] && echo "  Unfold the Duo first — a folded inner display captures black."
+        [ "$PLATFORM" = duo ] && echo "  Each shot names its posture — fold or unfold before pressing ⏎."
     fi
     rm -f "$udid_file"
 
     i=0
-    while IFS=$'\t' read -r name desc; do
+    while IFS=$'\t' read -r name desc posture; do
         i=$((i + 1))
         file="$OUT/$PLATFORM/$lang/${name}-${PLATFORM}.png"
         echo ""
@@ -118,6 +138,7 @@ for lang in "${langs[@]}"; do
         [ "$reply" = s ] && continue
         while :; do
             capture "$file"
+            [ -z "$posture" ] || check_duo_posture "$file" "$posture"
             printf "  saved %s — ⏎ next · r retake: " "$file"
             read -r again </dev/tty
             [ "$again" = r ] || break

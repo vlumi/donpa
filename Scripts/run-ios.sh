@@ -66,19 +66,7 @@ echo "Simulator: $udid"
 open -a Simulator 2>/dev/null || open -b com.apple.dt.Devices 2>/dev/null || true
 xcrun simctl bootstatus "$udid" -b >/dev/null 2>&1 || true
 
-# Build for the generic simulator destination (robust — no per-device matching),
-# then install the product to the chosen sim.
-echo "Building Donpa-iOS..."
-xcodebuild -project Donpa.xcodeproj -scheme Donpa-iOS \
-    -destination "generic/platform=iOS Simulator" \
-    -derivedDataPath "$derived" -configuration Debug build \
-    >/dev/null 2>&1 || {
-    echo "build failed; re-running with full output:" >&2
-    xcodebuild -project Donpa.xcodeproj -scheme Donpa-iOS \
-        -destination "generic/platform=iOS Simulator" \
-        -derivedDataPath "$derived" -configuration Debug build
-    exit 1
-}
+Scripts/build-app.sh ios
 
 app="$derived/Build/Products/Debug-iphonesimulator/Donpa Squad.app"
 [ -d "$app" ] || { echo "error: built app not found at $app" >&2; exit 1; }

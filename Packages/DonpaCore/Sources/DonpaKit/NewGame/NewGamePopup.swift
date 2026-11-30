@@ -12,6 +12,8 @@ struct NewGamePopup: View {
     let onClose: () -> Void
     var onResume: ((GameConfig) -> Void)?
 
+    @Environment(\.devicePosture) private var devicePosture
+
     #if os(macOS)
     @State private var keyboardFocusedRow: Int?
     #endif
@@ -61,8 +63,10 @@ struct NewGamePopup: View {
             }
             // Ignore the safe area so the card centres in the same full-screen space
             // the backdrop covers; an asymmetric inset would otherwise push it below
-            // centre. The card is small with a wide margin, so it clears the notch.
-            .ignoresSafeArea()
+            // centre. The card is small with a wide margin, so it clears the notch —
+            // but not a system column, whose clock it would sit under.
+            .ignoresSafeArea(
+                .container, edges: devicePosture.systemColumn == nil ? .all : .vertical)
         }
         #if os(macOS)
         // AppKit key-catcher: @FocusState can't reliably take first responder from

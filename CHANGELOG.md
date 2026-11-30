@@ -22,15 +22,21 @@ rename that heading to the chosen version by hand (or fold its entries back
 into the previous version's section); the script only ever stamps the build
 heading.
 
-## [1.0.3]
+## [1.0.4] — Made for iPhone Duo
 
-**The daily challenge remembers where you left off, plus a few readout
-touch-ups.** Compatible with 1.0.x: scores, sync, and old share links carry
+**The game fits the iPhone Duo, folded and unfolded; nothing changes on other
+devices.** Compatible with 1.0.x: scores, sync, and old share links carry
 forward.
 
 ### Unreleased (next build)
 
 - **Made for iPhone Duo**: the game fills both screens, folded and unfolded. The controls move into the strip beside the clock, so the board gets the whole screen, and Home's sound, help, settings and about buttons sit there too. Sheets close from a button in that strip too. The toggle-side setting is hidden on the Duo, where the controls follow the system's strip.
+
+## [1.0.3]
+
+**The daily challenge remembers where you left off, plus a few readout
+touch-ups.** Compatible with 1.0.x: scores, sync, and old share links carry
+forward.
 
 ### build 34 — 2026-09-04
 
