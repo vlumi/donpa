@@ -132,7 +132,8 @@ never by hand in the ASC UI. The project keeps the data; slipway the code:
   under `"shots"` with `"platforms": [...]` is left out of the others; any other
   fields are the project's own (its capture script's, say).
 - `shots/<platform>/<lang>/<shot>-<platform>.png`, the captures, with platform
-  `iphone`, `ipad`, `mac` or `watch` at the store's sizes. An app in one
+  `iphone`, `duo`, `ipad`, `mac` or `watch` at the store's sizes (a `duo` set
+  mixes the folded and the unfolded screen). An app in one
   language can leave out `<lang>/`; that reads as English.
 
 `make asc-listing` and `make asc-screenshots` show what would change, and
