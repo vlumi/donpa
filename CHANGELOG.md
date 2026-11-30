@@ -30,6 +30,8 @@ forward.
 
 ### Unreleased (next build)
 
+### build 35 — 2026-11-30
+
 - **Made for iPhone Duo**: the game fills both screens, folded and unfolded. The controls move into the strip beside the clock, so the board gets the whole screen, and Home's sound, help, settings and about buttons sit there too. Sheets close from a button in that strip too. The toggle-side setting is hidden on the Duo, where the controls follow the system's strip.
 
 ## [1.0.3]
