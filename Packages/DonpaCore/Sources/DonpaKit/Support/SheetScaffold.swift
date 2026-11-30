@@ -47,6 +47,7 @@ struct SheetScaffold<Content: View, MacFooter: View, MacBackground: View, IOSBot
     @Environment(\.devicePosture) private var devicePosture
     @State private var contentHeight: CGFloat = 0
     @State private var sheetHeight: CGFloat = 0
+    @State private var sheetSideInset: CGFloat = 0
     #endif
 
     var body: some View {
@@ -71,7 +72,7 @@ struct SheetScaffold<Content: View, MacFooter: View, MacBackground: View, IOSBot
                 .navigationTitle(Text(title, bundle: .module))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    if devicePosture.systemColumn == nil {
+                    if coveredColumn == nil {
                         ToolbarItem(
                             placement: dismissStyle == .done
                                 ? .confirmationAction : .cancellationAction
@@ -87,7 +88,7 @@ struct SheetScaffold<Content: View, MacFooter: View, MacBackground: View, IOSBot
     /// The sheet covers the system column too, so the dismiss control lives
     /// there — at the sheet's top, or just under the clock on a tall sheet.
     @ViewBuilder private var columnCloseButton: some View {
-        if let column = devicePosture.systemColumn, sheetHeight > 0 {
+        if let column = coveredColumn, sheetHeight > 0 {
             GeometryReader { geo in
                 Button {
                     dismiss()
@@ -110,10 +111,26 @@ struct SheetScaffold<Content: View, MacFooter: View, MacBackground: View, IOSBot
         }
     }
 
+    /// The system column, when this sheet lies over it. A sheet that floats
+    /// as a card in the middle of a wide screen leaves the column alone and
+    /// keeps its own Done.
+    private var coveredColumn: SystemColumn? {
+        guard let column = devicePosture.systemColumn, sheetSideInset >= column.width else {
+            return nil
+        }
+        return column
+    }
+
     private var sheetHeightReader: some View {
         GeometryReader { geo in
-            Color.clear.onAppear { sheetHeight = geo.size.height }
+            let inset = max(geo.safeAreaInsets.leading, geo.safeAreaInsets.trailing)
+            Color.clear
+                .onAppear {
+                    sheetHeight = geo.size.height
+                    sheetSideInset = inset
+                }
                 .onChangeCompat(of: geo.size.height) { sheetHeight = $0 }
+                .onChangeCompat(of: inset) { sheetSideInset = $0 }
         }
     }
 
