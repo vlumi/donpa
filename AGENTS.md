@@ -42,7 +42,9 @@ Two seams isolate all "epic" variation; everything else is written once.
 ```text
 donpa/
 ├── project.yml                  XcodeGen spec (iOS + macOS app targets)
-├── Scripts/generate.sh          Regenerates the .xcodeproj (refuses if THIS project is open in Xcode)
+├── slipway.yml                  Settings for the shared build/release plumbing
+├── Scripts/slipway/             Pinned copy of slipway (generate, build, test, lint, release lane,
+│                                ASC listing + screenshot sync) — never edit; `make slipway-update`
 ├── Scripts/assets/              Asset generators (hand-run, rare) + their committed art sources:
 │     make-icon.swift            Regenerates the app icon + launch PNGs (pure CoreGraphics)
 │     make-boot.swift            Boot-print "dig" glyph: SVG → tintable template (needs ImageMagick)
@@ -112,7 +114,7 @@ cd Packages/DonpaCore && swift test
 cd Packages/DonpaCore && swift build
 
 # Generate the Xcode project, then build an app target
-./Scripts/generate.sh
+make generate   # refuses if THIS project is open in Xcode
 xcodebuild -project Donpa.xcodeproj -scheme Donpa-macOS -destination 'platform=macOS' build
 xcodebuild -project Donpa.xcodeproj -scheme Donpa-iOS  -destination 'generic/platform=iOS Simulator' build
 

@@ -24,6 +24,10 @@ jobs:
       - uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: ${{ env.XCODE_VERSION }}
+      - name: slipway copy unmodified
+        # Scripts/slipway is a pinned copy of the shared plumbing: a fix belongs
+        # upstream in slipway, then `make slipway-update` brings it here.
+        run: Scripts/slipway/check.sh
       - name: SwiftLint
         # Pinned to an exact version so CI and local installs agree (an unpinned
         # `brew install` follows Homebrew's rolling latest, so a new SwiftLint
