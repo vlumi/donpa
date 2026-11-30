@@ -20,24 +20,28 @@ extension GameContent {
             let boardAspect = CGFloat(viewModel.boardWidth) / CGFloat(max(viewModel.boardHeight, 1))
             let sideStrip = windowAspect > boardAspect
 
-            if sideStrip {
-                HStack(spacing: 0) {
-                    if leftHanded { sideControlStrip.frame(width: 108) }
-                    board
-                    if !leftHanded { sideControlStrip.frame(width: 108) }
-                }
-            } else {
-                VStack(spacing: 0) {
-                    board
-                    bottomControlStrip.frame(height: 84)
+            SystemColumnLayout(area: geo, board: board, strip: columnControlStrip) {
+                if sideStrip {
+                    HStack(spacing: 0) {
+                        if leftHanded { sideControlStrip.frame(width: 108) }
+                        board
+                        if !leftHanded { sideControlStrip.frame(width: 108) }
+                    }
+                } else {
+                    VStack(spacing: 0) {
+                        board
+                        bottomControlStrip.frame(height: 84)
+                    }
                 }
             }
         }
     }
 
     /// Always present (stable control set); disabled once the board is finished.
-    var toggleControl: some View {
-        modeToggle
+    var toggleControl: some View { toggleControl(vertical: false) }
+
+    func toggleControl(vertical: Bool) -> some View {
+        modeToggle(vertical: vertical)
             .disabled(!gameInProgress)
             .opacity(gameInProgress ? 1 : 0.55)
     }
@@ -58,6 +62,16 @@ extension GameContent {
             actionButtons(vertical: true)
             Spacer(minLength: 8)
             toggleControl
+        }
+        .padding(.vertical, 12)
+    }
+
+    /// The strip as it sits in a system column: stacked to fit its width.
+    var columnControlStrip: some View {
+        VStack(spacing: 8) {
+            actionButtons(vertical: true)
+            Spacer(minLength: 8)
+            toggleControl(vertical: true)
         }
         .padding(.vertical, 12)
     }
@@ -308,12 +322,15 @@ extension GameContent {
 
     /// Looks segmented, but the WHOLE pill is one button that flips the mode —
     /// no need to aim at a half.
-    var modeToggle: some View {
+    func modeToggle(vertical: Bool) -> some View {
         let flagging = viewModel.inputMode == .flag
+        let layout =
+            vertical
+            ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
         return Button(action: { viewModel.inputMode.toggle() }) {
-            HStack(spacing: 0) {
-                modeSegment(.reveal, active: !flagging, fill: digColor)
-                modeSegment(.flag, active: flagging, fill: flagColor)
+            layout {
+                modeSegment(.reveal, active: !flagging, fill: digColor, vertical: vertical)
+                modeSegment(.flag, active: flagging, fill: flagColor, vertical: vertical)
             }
             .background(Capsule().fill(palette.statusBar.opacity(0.6)))
             .overlay(Capsule().stroke(.primary.opacity(0.15), lineWidth: 1))
@@ -338,9 +355,11 @@ extension GameContent {
 
     /// Pure visual — the pill is the button. The screentone matches the
     /// board's unopened-tile texture for that mode.
-    private func modeSegment(_ symbol: MangaIcon.Symbol, active: Bool, fill: Color) -> some View {
+    private func modeSegment(
+        _ symbol: MangaIcon.Symbol, active: Bool, fill: Color, vertical: Bool
+    ) -> some View {
         MangaIcon(symbol: symbol, size: 34, tint: active ? .white : .secondary)
-            .frame(width: 50, height: 60)
+            .frame(width: vertical ? 60 : 50, height: vertical ? 50 : 60)
             .background {
                 ZStack {
                     if active { fill }

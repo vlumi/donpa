@@ -456,6 +456,23 @@ receivers accumulate PER DATE — newest share wins its dates, older dates
 survive — so rivals' histories build across swaps and the QR never
 carries the past. H2H "Dailies" section is single-rival only.
 
+## iPhone Duo — the system column is the toolbar (2026-11-30)
+
+In most postures the Duo keeps a column beside the safe area for its clock and
+camera. It is ordinary screen apart from those occlusions (UIKit's reserved
+regions report them), so the app uses it as its toolbar and gives the board the
+whole safe area:
+
+- **In game** the action buttons and a stacked dig/flag toggle sit in the
+  column; **Home** stacks its four utilities there; **sheets** swap the top
+  Done for a close button there.
+- **The column wins over handedness.** It sits where the system puts it (it
+  moves with rotation), so the toggle-side setting is hidden on a device that
+  folds. Unfolded portrait has no column and keeps the regular layout with the
+  stored side.
+- **Gated on a hinge**, not on inset size: other iPhones' landscape insets also
+  carry occlusions and must keep their layout.
+
 ## Scrapped & rejected
 
 Kept on record so the next review doesn't redo the evaluation. Anything here

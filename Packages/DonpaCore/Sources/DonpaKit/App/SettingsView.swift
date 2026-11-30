@@ -12,6 +12,7 @@ struct SettingsView: View {
     @ObservedObject var settings: Settings
     @ObservedObject var scoreboard: Scoreboard
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.devicePosture) private var devicePosture
     @State private var confirmingReset = false
     /// The language in effect when this sheet appeared. Moving away from it needs a
     /// restart to switch, surfaced via `restartNotice`.
@@ -89,16 +90,20 @@ struct SettingsView: View {
                 .labelsHidden()
             }
 
-            settingRow("Toggle side", key: .toggleSide) {
-                Picker(selection: $settings.handedness) {
-                    ForEach(Handedness.allCases) { hand in
-                        Text(verbatim: hand.label).tag(hand)
+            // A folding device keeps the controls in its system column,
+            // whichever side that is.
+            if !devicePosture.folds {
+                settingRow("Toggle side", key: .toggleSide) {
+                    Picker(selection: $settings.handedness) {
+                        ForEach(Handedness.allCases) { hand in
+                            Text(verbatim: hand.label).tag(hand)
+                        }
+                    } label: {
+                        Text("Toggle side", bundle: .module)
                     }
-                } label: {
-                    Text("Toggle side", bundle: .module)
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
             }
 
             settingRow("Question marks", key: .questionMarks) {

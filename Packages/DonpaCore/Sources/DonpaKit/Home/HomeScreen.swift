@@ -44,6 +44,8 @@ struct HomeScreen: View {
     var keyboardActive: Bool = false
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.layoutDirection) private var layoutDirection
+    @Environment(\.devicePosture) private var devicePosture
 
     /// Whether the full in-progress list sheet is presented.
     @State var showAll = false
@@ -75,48 +77,7 @@ struct HomeScreen: View {
                     portraitLayout(width: geo.size.width)
                 }
             }
-            // Secondary utilities in the screen's top-right corner, as before.
-            .overlay(alignment: .topTrailing) {
-                HStack(spacing: 8) {
-                    roundButton(
-                        label: settings.sound ? "Mute sound" : "Unmute sound",
-                        id: "title.sound", action: { settings.sound.toggle() },
-                        ring: homeRing(.sound)
-                    ) {
-                        Image(
-                            systemName: settings.sound
-                                ? "speaker.wave.2.fill" : "speaker.slash.fill"
-                        )
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(.white)
-                    }
-                    roundButton(
-                        label: "How to play", id: "title.howto", action: onHowTo,
-                        ring: homeRing(.howTo)
-                    ) {
-                        Image(systemName: "questionmark")
-                            .font(.system(size: 16, weight: .bold))
-                            .foregroundStyle(.white)
-                    }
-                    roundButton(
-                        label: "Settings", id: "title.settings", action: onSettings,
-                        ring: homeRing(.settings)
-                    ) {
-                        Image(systemName: "gearshape.fill")
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(.white)
-                    }
-                    roundButton(
-                        label: "About", id: "title.about", action: onAbout,
-                        ring: homeRing(.about)
-                    ) {
-                        Image(systemName: "info")
-                            .font(.system(size: 17, weight: .bold))
-                            .foregroundStyle(.white)
-                    }
-                }
-                .padding(16)
-            }
+            .overlay(alignment: utilitiesAlignment) { utilities(in: geo) }
             .appearanceSheet(isPresented: $showAll, settings) { inProgressSheet }
             #if os(macOS)
             .background(
@@ -197,6 +158,69 @@ struct HomeScreen: View {
     /// The keyboard-focus ring for a title item; a no-op ring off macOS.
     func homeRing(_ item: HomeKeyItem) -> FocusRing {
         FocusRing(focused: keys.zone == item, inset: 2)
+    }
+
+    // MARK: Utilities
+
+    /// The secondary utilities: the top-right corner, or stacked in the system
+    /// column on a device that has one.
+    @ViewBuilder private func utilities(in geo: GeometryProxy) -> some View {
+        if let column = devicePosture.systemColumn {
+            // Shifted out of the safe area into the column, below the clock.
+            VStack(spacing: 8) { utilityButtons }
+                .padding(.top, max(0, column.free.lowerBound - geo.frame(in: .global).minY) + 16)
+                .centered(in: column)
+                .offset(x: column.side == .right ? column.width : -column.width)
+        } else {
+            HStack(spacing: 8) { utilityButtons }
+                .padding(16)
+        }
+    }
+
+    private var utilitiesAlignment: Alignment {
+        guard let column = devicePosture.systemColumn else { return .topTrailing }
+        // Physical sides: the offset above is in points, not layout direction.
+        return (column.side == .right) == (layoutDirection == .leftToRight)
+            ? .topTrailing : .topLeading
+    }
+
+    @ViewBuilder private var utilityButtons: some View {
+        roundButton(
+            label: settings.sound ? "Mute sound" : "Unmute sound",
+            id: "title.sound", action: { settings.sound.toggle() },
+            ring: homeRing(.sound)
+        ) {
+            Image(
+                systemName: settings.sound
+                    ? "speaker.wave.2.fill" : "speaker.slash.fill"
+            )
+            .font(.system(size: 14, weight: .semibold))
+            .foregroundStyle(.white)
+        }
+        roundButton(
+            label: "How to play", id: "title.howto", action: onHowTo,
+            ring: homeRing(.howTo)
+        ) {
+            Image(systemName: "questionmark")
+                .font(.system(size: 16, weight: .bold))
+                .foregroundStyle(.white)
+        }
+        roundButton(
+            label: "Settings", id: "title.settings", action: onSettings,
+            ring: homeRing(.settings)
+        ) {
+            Image(systemName: "gearshape.fill")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(.white)
+        }
+        roundButton(
+            label: "About", id: "title.about", action: onAbout,
+            ring: homeRing(.about)
+        ) {
+            Image(systemName: "info")
+                .font(.system(size: 17, weight: .bold))
+                .foregroundStyle(.white)
+        }
     }
 
     // MARK: Layouts

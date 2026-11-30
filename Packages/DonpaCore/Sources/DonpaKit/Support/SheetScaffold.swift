@@ -44,7 +44,9 @@ struct SheetScaffold<Content: View, MacFooter: View, MacBackground: View, IOSBot
 
     @Environment(\.dismiss) private var dismiss
     #if os(iOS)
+    @Environment(\.devicePosture) private var devicePosture
     @State private var contentHeight: CGFloat = 0
+    @State private var sheetHeight: CGFloat = 0
     #endif
 
     var body: some View {
@@ -69,13 +71,50 @@ struct SheetScaffold<Content: View, MacFooter: View, MacBackground: View, IOSBot
                 .navigationTitle(Text(title, bundle: .module))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(
-                        placement: dismissStyle == .done
-                            ? .confirmationAction : .cancellationAction
-                    ) { dismissButton }
+                    if devicePosture.systemColumn == nil {
+                        ToolbarItem(
+                            placement: dismissStyle == .done
+                                ? .confirmationAction : .cancellationAction
+                        ) { dismissButton }
+                    }
                 }
         }
+        .overlay(alignment: .topLeading) { columnCloseButton }
+        .background(sheetHeightReader.ignoresSafeArea())
         .modifier(FitContentDetent(enabled: fitContentDetent, height: contentHeight))
+    }
+
+    /// The sheet covers the system column too, so the dismiss control lives
+    /// there — at the sheet's top, or just under the clock on a tall sheet.
+    @ViewBuilder private var columnCloseButton: some View {
+        if let column = devicePosture.systemColumn, sheetHeight > 0 {
+            GeometryReader { geo in
+                Button {
+                    dismiss()
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 40, height: 40)
+                        .background(Color.primary.opacity(0.08), in: Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(dismissStyle.label, bundle: .module))
+                .accessibilityIdentifier("sheet.done")
+                .centered(in: column)
+                .padding(.top, max(0, sheetHeight - column.bottomRoom) + 16)
+                // Shifted out of the safe area into the column.
+                .offset(x: column.side == .right ? geo.size.width : -column.width)
+            }
+            .environment(\.layoutDirection, .leftToRight)
+        }
+    }
+
+    private var sheetHeightReader: some View {
+        GeometryReader { geo in
+            Color.clear.onAppear { sheetHeight = geo.size.height }
+                .onChangeCompat(of: geo.size.height) { sheetHeight = $0 }
+        }
     }
 
     @ViewBuilder private var scrollingContent: some View {
