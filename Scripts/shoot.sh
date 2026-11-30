@@ -26,26 +26,34 @@ esac
 
 capture() {  # $1 = output file
     mkdir -p "$(dirname "$1")"
-    if [ "$PLATFORM" = mac ]; then
-        screencapture -o -x -l"$WINDOW_ID" "$1"
-    else
+    case "$PLATFORM" in
+        mac) screencapture -o -x -l"$WINDOW_ID" "$1" ;;
+        duo) capture_duo "$1" ;;
         # By UDID — `booted` grabs an arbitrary device with several sims open.
-        xcrun simctl io "${SIM_UDID:-booted}" screenshot --display="$(sim_display)" "$1" >/dev/null
-    fi
+        # --display=internal silences the "No display specified" note.
+        *) xcrun simctl io "${SIM_UDID:-booted}" screenshot --display=internal "$1" >/dev/null ;;
+    esac
 }
 
-# The Duo has two built-in screens and no default one: the store set is the
-# unfolded inner display, found by its pixel size. Elsewhere `internal` just
-# silences the "No display specified" note.
-DUO_INNER_PIXELS="{2007, 2853}"
-sim_display() {
-    [ "$PLATFORM" = duo ] || { echo internal; return; }
-    xcrun simctl io "$SIM_UDID" enumerate \
-        | awk -v size="$DUO_INNER_PIXELS" '
+# The Duo has two built-in screens and no default one; the store takes either
+# size. Shoot both and keep the one in use: the idle screen is plain black,
+# which compresses to a fraction of any real capture.
+DUO_SCREEN_PIXELS=("{1398, 2034}" "{2007, 2853}")  # outer (folded), inner (unfolded)
+capture_duo() {  # $1 = output file
+    local tmp size id shot best="" best_bytes=0 bytes
+    tmp=$(mktemp -d -t duo-shots)
+    for size in "${DUO_SCREEN_PIXELS[@]}"; do
+        id=$(xcrun simctl io "$SIM_UDID" enumerate | awk -v size="$size" '
             /Screen ID:/ { id = $NF }
-            index($0, "Pixel Size: " size) { print id; found = 1; exit }
-            END { exit !found }' \
-        || { echo "No inner display on this simulator — is it an iPhone Duo?" >&2; exit 1; }
+            index($0, "Pixel Size: " size) { print id; exit }')
+        [ -n "$id" ] || { echo "No $size screen on this simulator — is it an iPhone Duo?" >&2; exit 1; }
+        shot="$tmp/screen-$id.png"
+        xcrun simctl io "$SIM_UDID" screenshot --display="$id" "$shot" >/dev/null 2>&1
+        bytes=$(stat -f %z "$shot")
+        if [ "$bytes" -gt "$best_bytes" ]; then best="$shot" best_bytes="$bytes"; fi
+    done
+    mv "$best" "$1"
+    rm -rf "$tmp"
 }
 
 # Find the app's window by PID — the executable name is never localized, but
@@ -101,7 +109,7 @@ for lang in "${langs[@]}"; do
     else
         SIM_UDID=$(cat "$udid_file" 2>/dev/null || true)
         sleep 3  # let the launch settle before the first stage prompt
-        [ "$PLATFORM" = duo ] && echo "  Unfold the Duo first — a folded inner display captures black."
+        [ "$PLATFORM" = duo ] && echo "  Fold or unfold per shot — the screen in use is the one captured."
     fi
     rm -f "$udid_file"
 
