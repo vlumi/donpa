@@ -67,7 +67,12 @@ jobs:
         working-directory: Packages/DonpaCore
         run: |
           PROF=$(find .build -name '*.profdata' | head -1)
-          BIN=$(find .build -name 'DonpaCorePackageTests.xctest' -type d | head -1)/Contents/MacOS/DonpaCorePackageTests
+          # SwiftPM builds one test bundle per test target; coverage needs the
+          # binary of each.
+          OBJECTS=()
+          while IFS= read -r bundle; do
+            OBJECTS+=(-object "$bundle/Contents/MacOS/$(basename "$bundle" .xctest)")
+          done < <(find .build -name '*.xctest' -type d)
           # Exclude build artifacts, tests, and the SpriteKit/SwiftUI view layer
           # (which needs UI automation to exercise) so the figure reflects the
           # unit-tested logic. CellLayout and Scoreboard stay measured.
@@ -75,7 +80,7 @@ jobs:
           # device (simulator KVS is unreliable), so its concrete impl is exercised
           # via a fake in tests, not directly; ignore it like the view layer. The
           # pure merge (StatsMerge) and the Scoreboard wiring ARE measured.
-          xcrun llvm-cov export "$BIN" -instr-profile "$PROF" -format=lcov \
+          xcrun llvm-cov export "${OBJECTS[@]}" -instr-profile "$PROF" -format=lcov \
             -ignore-filename-regex='(\.build|Tests)/|DonpaKit/(BoardScene|BoardView|GameView|GameViewModel|SheetViews|Settings|Palette)|Stats/CloudStatsStore' \
             > coverage.lcov
           # Rewrite absolute SF: paths to repo-relative so Codecov maps files
