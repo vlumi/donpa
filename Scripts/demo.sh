@@ -73,7 +73,8 @@ udid=$(pick_udid "$pat")
 name=$(xcrun simctl list devices available | grep "$udid" | sed -E 's/ *\(.*//' | xargs)
 echo "Booting ${name}…"
 xcrun simctl bootstatus "$udid" -b >/dev/null 2>&1 || true
-open -a Simulator
+# Xcode 27 folded the Simulator app into Device Hub; older Xcodes still have it.
+open -a Simulator 2>/dev/null || open -b com.apple.dt.Devices 2>/dev/null || true
 app="$(find ~/Library/Developer/Xcode/DerivedData/Donpa-*/Build/Products/Debug-iphonesimulator \
     -maxdepth 1 -name "Donpa Squad.app" 2>/dev/null | head -1)"
 [ -d "$app" ] || { echo "Build the app first (make build-ios)." >&2; exit 1; }
