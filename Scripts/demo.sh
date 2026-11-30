@@ -20,7 +20,7 @@ esac
 ARGS=(-uitest-clean -uitest-demo -AppleLanguages "($DEMO_LANG)")
 BUNDLE="fi.misaki.donpa"
 COMMITTED_SAVES="Scripts/asc/demo-saves"
-# Where `make build-ios` / `build-mac` leave the apps.
+# Where `make app-ios` / `app-mac` leave the apps.
 PRODUCTS=".build-xcode/Build/Products"
 
 pick_udid() {  # $1 = name pattern
@@ -58,7 +58,7 @@ case "$PLATFORM" in
         # captures are blue on any machine (iOS is pinned in-app).
         ARGS+=(-AppleAccentColor 4)
         app="$PRODUCTS/Debug/Donpa Squad.app"
-        [ -d "$app" ] || { echo "Build the Mac app first (make build-mac)." >&2; exit 1; }
+        [ -d "$app" ] || { echo "Build the Mac app first (make app-mac)." >&2; exit 1; }
         stage_saves "$HOME/Library/Containers/$BUNDLE/Data/tmp/donpa-demo/saves"
         echo "Launching demo Mac app (fixed 1440×900 window)…"
         open "$app" --args "${ARGS[@]}"
@@ -78,7 +78,7 @@ xcrun simctl bootstatus "$udid" -b >/dev/null 2>&1 || true
 # Xcode 27 folded the Simulator app into Device Hub; older Xcodes still have it.
 open -a Simulator 2>/dev/null || open -b com.apple.dt.Devices 2>/dev/null || true
 app="$PRODUCTS/Debug-iphonesimulator/Donpa Squad.app"
-[ -d "$app" ] || { echo "Build the app first (make build-ios)." >&2; exit 1; }
+[ -d "$app" ] || { echo "Build the app first (make app-ios)." >&2; exit 1; }
 xcrun simctl terminate "$udid" "$BUNDLE" >/dev/null 2>&1 || true
 xcrun simctl install "$udid" "$app"
 container=$(xcrun simctl get_app_container "$udid" "$BUNDLE" data 2>/dev/null || true)

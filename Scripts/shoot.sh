@@ -19,8 +19,8 @@ BUNDLE="fi.misaki.donpa"
 APP_NAME="Donpa Squad"
 
 case "$PLATFORM" in
-    mac) make build-mac >/dev/null ;;
-    iphone | duo | ipad) make build-ios >/dev/null ;;
+    mac) make app-mac >/dev/null ;;
+    iphone | duo | ipad) make app-ios >/dev/null ;;
     *) echo "PLATFORM must be iphone | duo | ipad | mac" >&2; exit 2 ;;
 esac
 

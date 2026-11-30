@@ -22,7 +22,7 @@ window="${2:-20}"
 warmup=5   # let the scenario settle (reveal floods, view mounts) before measuring
 
 app=".build-xcode/Build/Products/Debug/Donpa Squad.app"
-[ -d "$app" ] || { echo "error: no Debug 'Donpa Squad.app' found — run 'make build-mac' first." >&2; exit 1; }
+[ -d "$app" ] || { echo "error: no Debug 'Donpa Squad.app' found — run 'make app-mac' first." >&2; exit 1; }
 bin="$app/Contents/MacOS/Donpa Squad"
 [ -x "$bin" ] || { echo "error: binary not found at $bin" >&2; exit 1; }
 
