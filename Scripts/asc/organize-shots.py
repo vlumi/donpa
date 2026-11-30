@@ -84,9 +84,9 @@ def main():
     flagset = {f.split("=", 1)[0] for f in flags}
     langs = next(
         (f.split("=", 1)[1].split(",") for f in flags if f.startswith("--langs=")), None)
-    if not args or args[0] not in ("iphone", "ipad", "mac"):
+    if not args or args[0] not in ("iphone", "duo", "ipad", "mac"):
         sys.exit(
-            "usage: organize-shots.py <iphone|ipad|mac> "
+            "usage: organize-shots.py <iphone|duo|ipad|mac> "
             "[<dir> | --list] [--by-mtime] [--langs=en,fi,ja]")
     platform = args[0]
     shots = shots_for(platform)

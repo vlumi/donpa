@@ -4,7 +4,7 @@
 # renaming, no file shuffling. Output lands canonically named at
 #   <OUT>/<platform>/<lang>/<shot>-<platform>.png
 # ready for the ASC upload.
-#   PLATFORM=iphone|ipad|mac   (default iphone)
+#   PLATFORM=iphone|duo|ipad|mac   (default iphone)
 #   LANGS=en,fi,ja             (default en,fi,ja)
 #   OUT=shots                  (default ./shots)
 # Mac note: window capture needs Screen Recording permission for your terminal
@@ -20,8 +20,8 @@ APP_NAME="Donpa Squad"
 
 case "$PLATFORM" in
     mac) make build-mac >/dev/null ;;
-    iphone | ipad) make build-ios >/dev/null ;;
-    *) echo "PLATFORM must be iphone | ipad | mac" >&2; exit 2 ;;
+    iphone | duo | ipad) make build-ios >/dev/null ;;
+    *) echo "PLATFORM must be iphone | duo | ipad | mac" >&2; exit 2 ;;
 esac
 
 capture() {  # $1 = output file
@@ -30,9 +30,22 @@ capture() {  # $1 = output file
         screencapture -o -x -l"$WINDOW_ID" "$1"
     else
         # By UDID — `booted` grabs an arbitrary device with several sims open.
-        # --display=internal silences the "No display specified" note.
-        xcrun simctl io "${SIM_UDID:-booted}" screenshot --display=internal "$1" >/dev/null
+        xcrun simctl io "${SIM_UDID:-booted}" screenshot --display="$(sim_display)" "$1" >/dev/null
     fi
+}
+
+# The Duo has two built-in screens and no default one: the store set is the
+# unfolded inner display, found by its pixel size. Elsewhere `internal` just
+# silences the "No display specified" note.
+DUO_INNER_PIXELS="{2007, 2853}"
+sim_display() {
+    [ "$PLATFORM" = duo ] || { echo internal; return; }
+    xcrun simctl io "$SIM_UDID" enumerate \
+        | awk -v size="$DUO_INNER_PIXELS" '
+            /Screen ID:/ { id = $NF }
+            index($0, "Pixel Size: " size) { print id; found = 1; exit }
+            END { exit !found }' \
+        || { echo "No inner display on this simulator — is it an iPhone Duo?" >&2; exit 1; }
 }
 
 # Find the app's window by PID — the executable name is never localized, but
@@ -88,6 +101,7 @@ for lang in "${langs[@]}"; do
     else
         SIM_UDID=$(cat "$udid_file" 2>/dev/null || true)
         sleep 3  # let the launch settle before the first stage prompt
+        [ "$PLATFORM" = duo ] && echo "  Unfold the Duo first — a folded inner display captures black."
     fi
     rm -f "$udid_file"
 

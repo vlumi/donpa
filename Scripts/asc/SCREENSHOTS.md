@@ -13,7 +13,7 @@ launch.
 ## Workflow — one command
 
 ```sh
-make shots PLATFORM=mac        # or iphone / ipad; LANGS=en,fi,ja by default
+make shots PLATFORM=mac        # or iphone / duo / ipad; LANGS=en,fi,ja by default
 ```
 
 It builds, then for each language: launches the demo, walks the shot list —
@@ -52,7 +52,13 @@ commit them and every later demo launch (all platforms) resumes exactly those.
 
 ## Sizes
 
-iPhone 6.9" (1320×2868) · iPad 13" (2064×2752) · Mac 1440×900.
+iPhone 6.9" (1320×2868) · iPhone Duo inner display (2007×2853) · iPad 13"
+(2064×2752) · Mac 1440×900.
+
+The Duo set is shot **unfolded**: `make shots PLATFORM=duo` captures the inner
+display, so unfold the simulator before the first shot (folded, it captures
+black). The set lands in `shots/duo/`; `make asc-screenshots` does not upload
+it yet — add it by hand in App Store Connect.
 
 ## The shots
 
