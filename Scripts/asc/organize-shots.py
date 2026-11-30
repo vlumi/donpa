@@ -62,9 +62,34 @@ SHOTS = [
 ]
 
 
+# The Duo set mixes postures, fixed per shot so a reshoot matches: the big
+# boards and the wide tables unfolded, the compact screens folded, alternating
+# down the store carousel. Both are shot in portrait.
+DUO_POSTURE = {
+    "big-map": "open",
+    "big-map-dark": "folded",
+    "variant-board": "open",
+    "new-game": "folded",
+    "mid-game": "folded",
+    "service-record": "open",
+    "daily": "folded",
+    "rivalry": "open",
+}
+DUO_STAGING = {
+    "folded": "FOLDED (outer screen, portrait). ",
+    "open": "UNFOLDED (inner screen, portrait). ",
+}
+
+
 def shots_for(platform):
-    return [(name, desc) for name, iphone_only, desc in SHOTS
-            if not (iphone_only and platform != "iphone")]
+    """(name, what-to-capture, posture) per shot; posture is "" off the Duo."""
+    shots = []
+    for name, iphone_only, desc in SHOTS:
+        if iphone_only and platform != "iphone":
+            continue
+        posture = DUO_POSTURE[name] if platform == "duo" else ""
+        shots.append((name, DUO_STAGING.get(posture, "") + desc, posture))
+    return shots
 
 
 def rename_set(d, raw_files, names, platform, subdir=None):
@@ -90,16 +115,16 @@ def main():
             "[<dir> | --list] [--by-mtime] [--langs=en,fi,ja]")
     platform = args[0]
     shots = shots_for(platform)
-    names = [name for name, _ in shots]
+    names = [name for name, _, _ in shots]
 
     if "--plain" in flagset:  # machine-readable, for Scripts/shoot.sh
-        for name, desc in shots:
-            print(f"{name}\t{desc}")
+        for name, desc, posture in shots:
+            print(f"{name}\t{desc}\t{posture}")
         return
 
     if "--list" in flagset or len(args) < 2:
         print(f"Capture these {len(shots)} shots for {platform}, in this order:\n")
-        for i, (name, desc) in enumerate(shots, 1):
+        for i, (name, desc, _) in enumerate(shots, 1):
             print(f"  {i}. {name}-{platform}.png")
             print(f"     {desc}")
         print("\nShots 1 (big-map, Light) and 2 (big-map-dark) are the same "

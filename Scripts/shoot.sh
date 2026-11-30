@@ -39,6 +39,17 @@ capture() {  # $1 = output file
 # size. Shoot both and keep the one in use: the idle screen is plain black,
 # which compresses to a fraction of any real capture.
 DUO_SCREEN_PIXELS=("{1398, 2034}" "{2007, 2853}")  # outer (folded), inner (unfolded)
+
+# Each Duo shot has a set posture (organize-shots.py); say so when the capture
+# came off the other screen, so the retake prompt gets used.
+check_duo_posture() {  # $1 = file, $2 = folded | open
+    local width
+    width=$(sips -g pixelWidth "$1" | awk '/pixelWidth/ { print $2 }')
+    case "$2:$width" in
+        folded:1398 | open:2007) ;;
+        *) echo "  ⚠ this shot is meant to be $2 — the capture came off the other screen. Retake (r)." ;;
+    esac
+}
 capture_duo() {  # $1 = output file
     local tmp size id shot best="" best_bytes=0 bytes
     tmp=$(mktemp -d -t duo-shots)
@@ -109,12 +120,12 @@ for lang in "${langs[@]}"; do
     else
         SIM_UDID=$(cat "$udid_file" 2>/dev/null || true)
         sleep 3  # let the launch settle before the first stage prompt
-        [ "$PLATFORM" = duo ] && echo "  Fold or unfold per shot — the screen in use is the one captured."
+        [ "$PLATFORM" = duo ] && echo "  Each shot names its posture — fold or unfold before pressing ⏎."
     fi
     rm -f "$udid_file"
 
     i=0
-    while IFS=$'\t' read -r name desc; do
+    while IFS=$'\t' read -r name desc posture; do
         i=$((i + 1))
         file="$OUT/$PLATFORM/$lang/${name}-${PLATFORM}.png"
         echo ""
@@ -126,6 +137,7 @@ for lang in "${langs[@]}"; do
         [ "$reply" = s ] && continue
         while :; do
             capture "$file"
+            [ -z "$posture" ] || check_duo_posture "$file" "$posture"
             printf "  saved %s — ⏎ next · r retake: " "$file"
             read -r again </dev/tty
             [ "$again" = r ] || break
