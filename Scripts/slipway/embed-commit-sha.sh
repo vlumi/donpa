@@ -3,14 +3,18 @@
 # Stamp the current git commit into the built app's Info.plist as a custom
 # `GitCommitSHA` key, so every build (TestFlight, App Store, local) self-
 # identifies the exact source it came from. Wired as a run-script build phase
-# in project.yml for both app targets, so it fires on `xcodebuild` AND on an
+# in project.yml for the app target, so it fires on `xcodebuild` AND on an
 # Xcode Organizer "Archive" (Apple sets INFOPLIST_PATH / TARGET_BUILD_DIR for us).
 #
 # It only writes the built product's plist (the bundled copy), never the source
-# Info.plist — that one is XcodeGen-owned. A checkout with no resolvable HEAD (a
-# source tarball, or a fresh `git init` with no commits yet) writes "unknown"
-# rather than failing the build, and a dirty tree gets a "-dirty" suffix so a
-# build off uncommitted changes is never mistaken for a clean commit.
+# Info.plist — that one is XcodeGen-owned. A non-git checkout (e.g. a source
+# tarball) writes "unknown" rather than failing the build, and a dirty tree gets
+# a "-dirty" suffix so a build off uncommitted changes is never mistaken for a
+# clean commit.
+#
+# A repo with no commits yet (fresh `git init`, before the first commit) also
+# writes "unknown": `rev-parse HEAD` fails there even though the repo is real,
+# which would otherwise break the very first build of a new project.
 
 set -eu
 
@@ -20,16 +24,12 @@ if [ -z "${TARGET_BUILD_DIR:-}" ] || [ -z "${INFOPLIST_PATH:-}" ] || [ ! -f "$PL
     exit 0
 fi
 
-# A repo with no commits yet (fresh `git init`) has a git dir but no HEAD to
-# resolve — check HEAD, not just the git dir, or `rev-parse HEAD` fails the build
-# under `set -e`. Both that and a non-git checkout (a source tarball) get
-# "unknown".
-if git -C "${SRCROOT:-.}" rev-parse --verify --quiet HEAD >/dev/null 2>&1; then
-    SHA=$(git -C "${SRCROOT:-.}" rev-parse --short HEAD)
+if SHA=$(git -C "${SRCROOT:-.}" rev-parse --short HEAD 2>/dev/null); then
     if ! git -C "${SRCROOT:-.}" diff --quiet HEAD 2>/dev/null; then
         SHA="${SHA}-dirty"
     fi
 else
+    # No repo, or a repo with no commits yet — neither should fail the build.
     SHA="unknown"
 fi
 

@@ -3,6 +3,11 @@
 How Donpa Squad versions, builds, and ships. Mechanical steps only — the
 "why" behind the architecture lives in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+The lane itself is [slipway](Scripts/slipway/README.md), shared with my other
+apps and carried here as a pinned copy in `Scripts/slipway/` (settings in
+`slipway.yml`). A fix to it goes upstream, then `make slipway-update` brings it
+back — CI refuses an edited copy.
+
 ## Branching
 
 Trunk-based: `main` is the single trunk. Every change is a short-lived branch →
@@ -87,7 +92,7 @@ fastest feedback loop within a milestone.
 ## Build → commit traceability
 
 Every build stamps the git commit it came from into its Info.plist as
-`GitCommitSHA`, via [Scripts/embed-commit-sha.sh](Scripts/embed-commit-sha.sh)
+`GitCommitSHA`, via [Scripts/slipway/embed-commit-sha.sh](Scripts/slipway/embed-commit-sha.sh)
 (a post-build phase on every app target — fires on `xcodebuild` and on an Xcode
 Organizer archive). A dirty working tree gets a `-dirty` suffix; a non-git
 checkout writes `unknown`. The SHA is shown in **About** (under the version),
@@ -108,7 +113,7 @@ make release-build             # alias for UPLOAD=0
 ```
 
 `make release` runs a four-step chain (each step is its own
-[`Scripts/release-*.sh`](Scripts/); the Makefile wires the order). The pure
+[`Scripts/slipway/release-*.sh`](Scripts/slipway/); `slipway.mk` wires the order). The pure
 steps re-derive their inputs from git + `project.yml`, so the only state passed
 between them is the merged commit on the base — no state file:
 
@@ -150,7 +155,7 @@ This format is **load-bearing, not cosmetic** — keep it strict:
 - **The suffix is a plain integer build number.** No `-beta.N` / `-rc.N` / any
   non-numeric suffix. The release lane orders tags with `git … --sort=-v:refname`
   and parses `(version, build)` to pick the previous release for a changelog
-  (see `previous_tag` in [Scripts/release-lib.sh](Scripts/release-lib.sh)). A
+  (see `previous_tag` in [Scripts/slipway/release-lib.sh](Scripts/slipway/release-lib.sh)). A
   pre-release-style suffix would sort *below* the bare version (git reads `-beta`
   as a SemVer pre-release) and silently corrupt the "previous tag" choice.
 - **Build numbers are shared across platforms** (lock-step), so `ios/v0.2.0-5`
@@ -195,7 +200,7 @@ progress file to go stale. Re-enter the chain at the right point:
 | **archive/export** (or you want a clean rebuild) | release is tagged; the build itself failed | `make release-distribute-retry` (optionally `PLATFORM=macos`) — verifies the tag exists, then re-archives/exports/uploads **without** touching git/PR/tags |
 
 To repeat a single step in isolation (rare), call its script directly —
-`Scripts/release-tag.sh all` — since the scripts stand alone; the Make targets
+`Scripts/slipway/release-tag.sh all` — since the scripts stand alone; the Make targets
 chain prerequisites, so `make release-tag` would re-run preflight + publish
 first (both no-op if already done).
 
