@@ -60,8 +60,7 @@ The Duo set mixes postures, fixed per shot (`DUO_POSTURE` in
 posture with each shot, captures whichever screen is in use, and flags a capture
 that came off the wrong one. Folded shots are portrait, unfolded ones landscape
 (the way the device opens); set the simulator before pressing ⏎. The set
-lands in `shots/duo/`; `make asc-screenshots` does not upload it yet — add it by
-hand in App Store Connect.
+lands in `shots/duo/` and uploads with the rest (`make asc-screenshots`).
 
 ## The shots
 

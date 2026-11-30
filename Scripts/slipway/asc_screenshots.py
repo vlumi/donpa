@@ -35,6 +35,7 @@ SHOTS = os.path.join("Scripts", "asc", "shots.json")
 # platform folder → (ASC version platform, screenshot display type)
 PLATFORMS = {
     "iphone": ("IOS", "APP_IPHONE_67"),
+    "duo": ("IOS", "APP_IPHONE_DUO"),
     "ipad": ("IOS", "APP_IPAD_PRO_3GEN_129"),
     "mac": ("MAC_OS", "APP_DESKTOP"),
     "watch": ("IOS", "APP_WATCH_ULTRA"),
@@ -44,6 +45,8 @@ PLATFORMS = {
 # submission — so refuse it here, loudly, before touching the sets.
 EXPECTED_SIZES = {
     "iphone": {(1320, 2868)},
+    # Either Duo screen, either way up: one set holds folded and unfolded shots.
+    "duo": {(1398, 2034), (2034, 1398), (2007, 2853), (2853, 2007)},
     "ipad": {(2064, 2752)},
     "mac": {(1440, 900), (2880, 1800)},
     "watch": {(410, 502), (422, 514)},
