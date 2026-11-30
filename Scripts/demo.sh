@@ -3,7 +3,7 @@
 # storage (-uitest-clean routes EVERY store to an ephemeral suite, never the
 # real player's data), starting in Light. For App Store screenshots: prefer
 # `make shots` (guided, captures for you); this script is the bare launcher.
-#   PLATFORM=iphone|ipad|mac  which target                (default iphone)
+#   PLATFORM=iphone|duo|ipad|mac  which target            (default iphone)
 #   DEMO_LANG=en|fi|ja        UI language for this launch (default en)
 # When boards hand-staged via `make demo-freeze` are committed under
 # Scripts/asc/demo-saves, they're copied into the app's demo save dir before
@@ -48,6 +48,7 @@ print_shots() {
 
 case "$PLATFORM" in
     iphone) pat="${DEVICE:-iPhone 1[6-9] Pro Max}" ;;
+    duo) pat="${DEVICE:-iPhone Duo}" ;;
     ipad) pat="${DEVICE:-iPad Pro 13-inch}" ;;
     mac)
         # AppKit resolves Color.accentColor from the SYSTEM accent, out of
@@ -62,7 +63,7 @@ case "$PLATFORM" in
         open "$app" --args "${ARGS[@]}"
         print_shots
         exit 0 ;;
-    *) echo "PLATFORM must be iphone | ipad | mac" >&2; exit 2 ;;
+    *) echo "PLATFORM must be iphone | duo | ipad | mac" >&2; exit 2 ;;
 esac
 
 udid=$(pick_udid "$pat")
@@ -73,7 +74,8 @@ udid=$(pick_udid "$pat")
 name=$(xcrun simctl list devices available | grep "$udid" | sed -E 's/ *\(.*//' | xargs)
 echo "Booting ${name}…"
 xcrun simctl bootstatus "$udid" -b >/dev/null 2>&1 || true
-open -a Simulator
+# Xcode 27 folded the Simulator app into Device Hub; older Xcodes still have it.
+open -a Simulator 2>/dev/null || open -b com.apple.dt.Devices 2>/dev/null || true
 app="$(find ~/Library/Developer/Xcode/DerivedData/Donpa-*/Build/Products/Debug-iphonesimulator \
     -maxdepth 1 -name "Donpa Squad.app" 2>/dev/null | head -1)"
 [ -d "$app" ] || { echo "Build the app first (make build-ios)." >&2; exit 1; }

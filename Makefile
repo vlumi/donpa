@@ -78,7 +78,7 @@ clean:  ## Remove the generated project + local build output
 # captures each shot itself, canonically named under shots/<platform>/<lang>/.
 # The demo-* targets just launch the app for freehand poking.
 .PHONY: shots
-shots:  ## Guided screenshot capture: PLATFORM=iphone|ipad|mac [LANGS=en,fi,ja] [OUT=shots]
+shots:  ## Guided screenshot capture: PLATFORM=iphone|duo|ipad|mac [LANGS=en,fi,ja] [OUT=shots]
 	@Scripts/shoot.sh
 
 .PHONY: demo-freeze
@@ -91,6 +91,10 @@ demo-freeze:  ## Commit the Mac demo's current boards as the seeded saves (stage
 .PHONY: demo-iphone
 demo-iphone: build-ios  ## Launch the iPhone simulator in demo mode (DEMO_LANG=en|fi|ja)
 	@PLATFORM=iphone Scripts/demo.sh
+
+.PHONY: demo-duo
+demo-duo: build-ios  ## Launch the iPhone Duo simulator in demo mode (DEMO_LANG=en|fi|ja)
+	@PLATFORM=duo Scripts/demo.sh
 
 .PHONY: demo-ipad
 demo-ipad: build-ios  ## Launch the iPad simulator in demo mode (DEMO_LANG=en|fi|ja)

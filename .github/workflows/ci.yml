@@ -11,15 +11,14 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Pin to the same Xcode the project is developed against (26.5), which is the
-  # macos-26 image's default. Explicit so CI stays deterministic if the image's
-  # default later changes.
-  XCODE_VERSION: "26.5"
+  # Pin to the Xcode the project is developed against. The iPhone Duo layout
+  # uses iOS 27.1 APIs, so the SDK floor is 27.1; the xcode-27 image carries it.
+  XCODE_VERSION: "27.2"
 
 jobs:
   lint:
     name: Lint & format
-    runs-on: macos-26
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v7
       - uses: maxim-lobanov/setup-xcode@v1
@@ -48,7 +47,7 @@ jobs:
 
   test:
     name: Test core logic
-    runs-on: macos-26
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v7
       - uses: maxim-lobanov/setup-xcode@v1
@@ -68,7 +67,12 @@ jobs:
         working-directory: Packages/DonpaCore
         run: |
           PROF=$(find .build -name '*.profdata' | head -1)
-          BIN=$(find .build -name 'DonpaCorePackageTests.xctest' -type d | head -1)/Contents/MacOS/DonpaCorePackageTests
+          # SwiftPM builds one test bundle per test target; coverage needs the
+          # binary of each.
+          OBJECTS=()
+          while IFS= read -r bundle; do
+            OBJECTS+=(-object "$bundle/Contents/MacOS/$(basename "$bundle" .xctest)")
+          done < <(find .build -name '*.xctest' -type d)
           # Exclude build artifacts, tests, and the SpriteKit/SwiftUI view layer
           # (which needs UI automation to exercise) so the figure reflects the
           # unit-tested logic. CellLayout and Scoreboard stay measured.
@@ -76,7 +80,7 @@ jobs:
           # device (simulator KVS is unreliable), so its concrete impl is exercised
           # via a fake in tests, not directly; ignore it like the view layer. The
           # pure merge (StatsMerge) and the Scoreboard wiring ARE measured.
-          xcrun llvm-cov export "$BIN" -instr-profile "$PROF" -format=lcov \
+          xcrun llvm-cov export "${OBJECTS[@]}" -instr-profile "$PROF" -format=lcov \
             -ignore-filename-regex='(\.build|Tests)/|DonpaKit/(BoardScene|BoardView|GameView|GameViewModel|SheetViews|Settings|Palette)|Stats/CloudStatsStore' \
             > coverage.lcov
           # Rewrite absolute SF: paths to repo-relative so Codecov maps files
@@ -93,7 +97,7 @@ jobs:
 
   build:
     name: Build apps
-    runs-on: macos-26
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v7
       - uses: maxim-lobanov/setup-xcode@v1

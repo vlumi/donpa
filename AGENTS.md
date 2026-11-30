@@ -10,7 +10,8 @@ AI coding agents working in this repo.
 - **Platforms:** iOS 16+ and macOS 14+. (Intel Macs are out of scope — Apple-
   silicon only — so the macOS floor tracks a recent OS and current SwiftUI APIs;
   macOS 13 was dropped when focus/keyboard APIs there proved unreliable.)
-- **Toolchain:** Xcode 16+ / Swift 6, XcodeGen.
+- **Toolchain:** Xcode 27.1+ / Swift 6, XcodeGen. (The iPhone Duo layout uses
+  iOS 27.1 SDK APIs — the iOS target needs that SDK.)
 - **Bundle id:** `fi.misaki.donpa`. **License:** MIT. No monetization.
 - The `.xcodeproj` is a **generated artifact** (gitignored) — never edit or
   commit it. Signing/team settings live only in that local file, never in

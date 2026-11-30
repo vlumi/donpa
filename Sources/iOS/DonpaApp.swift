@@ -29,6 +29,7 @@ struct DonpaApp: App {
                 viewModel: viewModel, scoreboard: scoreboard, settings: settings,
                 navigator: navigator
             )
+            .tracksDevicePosture()
             .screenshotAccent()
         }
         .commands {
