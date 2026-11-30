@@ -8,7 +8,7 @@ and AI coding agents. This file just points you there so it's easy to find.
 Quick orientation:
 
 - **Build & run / tests:** see [AGENTS.md](AGENTS.md) (or the
-  [README's Development section](README.md#development)). In short: Xcode 16+ and
+  [README's Development section](README.md#development)). In short: Xcode 27.1+ and
   XcodeGen; `make test` runs the logic tests, `make run-mac` / `make run-iphone` / `make run-ipad`
   build and launch.
 - **Architecture / why things are the way they are:**

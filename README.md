@@ -477,7 +477,7 @@ new board types land as new conformers without touching the game logic.
 [ARCHITECTURE.md](ARCHITECTURE.md) covers the load-bearing decisions and
 [AGENTS.md](AGENTS.md) the conventions, build commands, and asset pipeline.
 
-Requires Xcode 16+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
+Requires Xcode 27.1+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 (`brew install xcodegen`); the `.xcodeproj` is generated, not checked in. A
 `Makefile` drives everything from the command line:
 
