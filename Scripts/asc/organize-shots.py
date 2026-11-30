@@ -64,7 +64,8 @@ SHOTS = [
 
 # The Duo set mixes postures, fixed per shot so a reshoot matches: the big
 # boards and the wide tables unfolded, the compact screens folded, alternating
-# down the store carousel. Both are shot in portrait.
+# down the store carousel. Folded is portrait; unfolded is landscape, the way
+# the device opens.
 DUO_POSTURE = {
     "big-map": "open",
     "big-map-dark": "folded",
@@ -77,7 +78,7 @@ DUO_POSTURE = {
 }
 DUO_STAGING = {
     "folded": "FOLDED (outer screen, portrait). ",
-    "open": "UNFOLDED (inner screen, portrait). ",
+    "open": "UNFOLDED (inner screen, landscape). ",
 }
 
 

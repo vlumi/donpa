@@ -46,7 +46,8 @@ check_duo_posture() {  # $1 = file, $2 = folded | open
     local width
     width=$(sips -g pixelWidth "$1" | awk '/pixelWidth/ { print $2 }')
     case "$2:$width" in
-        folded:1398 | open:2007) ;;
+        folded:1398 | open:2853) ;;
+        open:2007) echo "  ⚠ unfolded shots are landscape — this one came out portrait. Rotate and retake (r)." ;;
         *) echo "  ⚠ this shot is meant to be $2 — the capture came off the other screen. Retake (r)." ;;
     esac
 }
